@@ -1,0 +1,27 @@
+name: Build 3DSX
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure portlibs
+        run: dkp-pacman -S --noconfirm --needed 3ds-curl 3ds-mbedtls || true
+
+      - name: Build
+        run: make -j2
+
+      - name: Upload 3dsx
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3ds-ai-chat-3dsx
+          path: |
+            *.3dsx
+            *.smdh
+          if-no-files-found: error
