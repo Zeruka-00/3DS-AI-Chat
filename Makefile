@@ -22,11 +22,11 @@ APP_ICON        := icon.png
 
 ARCH    := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 CFLAGS  := -g -Wall -O2 -mword-relocations -fomit-frame-pointer -ffast-math $(ARCH)
-CFLAGS  += -DARM11 -D_3DS
+CFLAGS  += -D__3DS__
 CFLAGS  += $(INCLUDE) -I$(CTRULIB)/include -I$(PORTLIBS)/include -I$(CURDIR)
 
 LDFLAGS := -specs=3dsx.specs -g $(ARCH) $(LIBPATHS) -L$(CTRULIB)/lib -L$(PORTLIBS)/lib
-LIBS    := -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lcitro2d -lcitro3d -lctru -lm
+LIBS    := -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz -lcitro2d -lcitro3d -lctru -lm
 
 CFILES := main.c
 OFILES := $(BUILD)/main.o
