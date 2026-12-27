@@ -722,22 +722,23 @@ static void menu_edit(int sel)
     char buf[1024];
     const char *hint = "";
     bool password = false;
+    size_t cap = sizeof(buf);
 
     switch (sel) {
-        case 0: snprintf(buf, sizeof(buf), "%s", cfg.api_key); hint = "Enter API Key"; password = true; break;
-        case 1: snprintf(buf, sizeof(buf), "%s", cfg.base_url); hint = "Enter Base URL (full /chat/completions)"; break;
-        case 2: snprintf(buf, sizeof(buf), "%s", cfg.model);   hint = "Enter Model"; break;
-        case 3: snprintf(buf, sizeof(buf), "%s", cfg.system);  hint = "Enter System Prompt"; break;
+        case 0: snprintf(buf, sizeof(buf), "%s", cfg.api_key); hint = "Enter API Key"; password = true; cap = sizeof(cfg.api_key); break;
+        case 1: snprintf(buf, sizeof(buf), "%s", cfg.base_url); hint = "Enter Base URL (full /chat/completions)"; cap = sizeof(cfg.base_url); break;
+        case 2: snprintf(buf, sizeof(buf), "%s", cfg.model);   hint = "Enter Model"; cap = sizeof(cfg.model); break;
+        case 3: snprintf(buf, sizeof(buf), "%s", cfg.system);  hint = "Enter System Prompt"; cap = sizeof(cfg.system); break;
         default: return;
     }
-    if (!ask_text(hint, buf, sel == 0 ? sizeof(cfg.api_key) : (sel == 3 ? sizeof(cfg.system) : 1024), password))
+    if (!ask_text(hint, buf, cap, password))
         return;
 
     switch (sel) {
-        case 0: snprintf(cfg.api_key, sizeof(cfg.api_key), "%s", buf); break;
-        case 1: snprintf(cfg.base_url, sizeof(cfg.base_url), "%s", buf); break;
-        case 2: snprintf(cfg.model, sizeof(cfg.model), "%s", buf); break;
-        case 3: snprintf(cfg.system, sizeof(cfg.system), "%s", buf); break;
+        case 0: snprintf(cfg.api_key,  sizeof(cfg.api_key),  "%.*s", (int)sizeof(cfg.api_key)  - 1, buf); break;
+        case 1: snprintf(cfg.base_url, sizeof(cfg.base_url), "%.*s", (int)sizeof(cfg.base_url) - 1, buf); break;
+        case 2: snprintf(cfg.model,    sizeof(cfg.model),    "%.*s", (int)sizeof(cfg.model)    - 1, buf); break;
+        case 3: snprintf(cfg.system,   sizeof(cfg.system),   "%.*s", (int)sizeof(cfg.system)   - 1, buf); break;
     }
     if (cfg_save()) set_status("Saved to config.txt");
     else            set_status("WARNING: cannot write config.txt");
