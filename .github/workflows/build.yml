@@ -11,8 +11,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check toolchain
+        run: |
+          echo "DEVKITPRO=$DEVKITPRO"
+          echo "DEVKITARM=$DEVKITARM"
+          ls -l "$DEVKITPRO/libctru/include/3ds.h"
+
       - name: Ensure portlibs
-        run: dkp-pacman -S --noconfirm --needed 3ds-curl 3ds-mbedtls || true
+        run: |
+          NEED=""
+          [ -f "$DEVKITPRO/portlibs/3ds/lib/libcurl.a" ]    || NEED="$NEED 3ds-curl"
+          [ -f "$DEVKITPRO/portlibs/3ds/lib/libmbedtls.a" ] || NEED="$NEED 3ds-mbedtls"
+          [ -f "$DEVKITPRO/portlibs/3ds/lib/libz.a" ]       || NEED="$NEED 3ds-zlib"
+          if [ -n "$NEED" ]; then
+            echo "Installing:$NEED"
+            dkp-pacman -S --noconfirm --needed $NEED
+          fi
+          ls -l "$DEVKITPRO/portlibs/3ds/lib/libcurl.a" \
+                "$DEVKITPRO/portlibs/3ds/lib/libmbedtls.a" \
+                "$DEVKITPRO/portlibs/3ds/lib/libz.a"
 
       - name: Build
         run: make -j2
