@@ -18,13 +18,14 @@ INCLUDES    := .
 APP_TITLE       := 3DS AI Chat
 APP_DESCRIPTION := Chat with an AI on your 3DS
 APP_AUTHOR      := Yuanbao
+APP_ICON        := icon.png
 
 ARCH    := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 CFLAGS  := -g -Wall -O2 -mword-relocations -fomit-frame-pointer -ffast-math $(ARCH)
 CFLAGS  += -DARM11 -D_3DS
-CFLAGS  += -I$(CURDIR)/$(INCLUDES) -I$(PORTLIBS)/include
+CFLAGS  += $(INCLUDE) -I$(CTRULIB)/include -I$(PORTLIBS)/include -I$(CURDIR)
 
-LDFLAGS := -specs=3dsx.specs -g $(ARCH) -L$(PORTLIBS)/lib
+LDFLAGS := -specs=3dsx.specs -g $(ARCH) $(LIBPATHS) -L$(CTRULIB)/lib -L$(PORTLIBS)/lib
 LIBS    := -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lcitro2d -lcitro3d -lctru -lm
 
 CFILES := main.c
@@ -38,8 +39,8 @@ all: $(TARGET).3dsx
 $(TARGET).3dsx: $(TARGET).elf $(TARGET).smdh
 	3dsxtool $< $@ --smdh=$(TARGET).smdh
 
-$(TARGET).smdh:
-	smdhtool --create "$(APP_TITLE)" "$(APP_DESCRIPTION)" "$(APP_AUTHOR)" $@
+$(TARGET).smdh: $(APP_ICON)
+	smdhtool --create "$(APP_TITLE)" "$(APP_DESCRIPTION)" "$(APP_AUTHOR)" $(APP_ICON) $@
 
 $(TARGET).elf: $(OFILES)
 	$(CC) $(LDFLAGS) $^ $(LIBS) -o $@
